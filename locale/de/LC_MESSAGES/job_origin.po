@@ -1,0 +1,46 @@
+# German translation of the Job Origin addon for Rayforge.
+# This file is distributed under the same license as the addon (MIT).
+msgid ""
+msgstr ""
+"Project-Id-Version: job_origin 0.1.0\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Job origin: top left"
+msgstr "Laserstart: oben links"
+
+msgid "Job origin: top center"
+msgstr "Laserstart: oben Mitte"
+
+msgid "Job origin: top right"
+msgstr "Laserstart: oben rechts"
+
+msgid "Job origin: left center"
+msgstr "Laserstart: links Mitte"
+
+msgid "Job origin: center"
+msgstr "Laserstart: Mitte des Stücks"
+
+msgid "Job origin: right center"
+msgstr "Laserstart: rechts Mitte"
+
+msgid "Job origin: bottom left"
+msgstr "Laserstart: unten links"
+
+msgid "Job origin: bottom center"
+msgstr "Laserstart: unten Mitte"
+
+msgid "Job origin: bottom right"
+msgstr "Laserstart: unten rechts"
+
+msgid "Job origin off: use canvas position"
+msgstr "Laserstart aus: Position auf der Fläche"
+
+msgid "A layer uses its own coordinate system. Switch the job origin off to send this job."
+msgstr "Eine Ebene hat ein eigenes Koordinatensystem. Schalte den Laserstart aus, um diesen Auftrag zu senden."
+
+msgid "The job origin only works with G-code machines."
+msgstr "Der Laserstart am Kopf geht nur mit G-Code-Maschinen."
