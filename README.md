@@ -18,6 +18,8 @@ is, and frame or send the job. The design does not move on the canvas.
   addon), its outline defines the piece; images that overhang it are ignored.
   Otherwise all visible layers count.
 
+![The job origin entries in Rayforge's Machine menu](docs/menu.png)
+
 Choose the origin in the **Machine** menu. It is **off** after installation
 ("Job origin off: use canvas position"), which is Rayforge's normal behaviour.
 The choice is remembered.
