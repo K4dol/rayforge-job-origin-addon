@@ -1,8 +1,8 @@
 name: job_origin
 display_name: "Job Origin (Start From Current Position)"
 description: "Starts framing and jobs at the laser head's current position, with one of nine points of the design as origin, like LightBurn's 'Current Position' mode. The chosen point is marked red on the canvas."
-version: 0.1.0
-api_version: 24
+version: 0.2.0
+api_version: 27
 author:
   name: "K4dol"
   email: "120001224+K4dol@users.noreply.github.com"

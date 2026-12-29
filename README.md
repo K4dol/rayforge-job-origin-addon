@@ -12,11 +12,11 @@ is, and frame or send the job. The design does not move on the canvas.
   design when you move it.
 - The head returns to the origin at the end, so you can frame and then send
   without repositioning.
-- If the document has a trace-only layer (all steps at 0 % power, e.g. an
+- If the job has parts that are only traced (all steps at 0 % power, e.g. an
   outline imported with the
   [LightBurn & G-code Import](https://github.com/K4dol/rayforge-lightburn-addon)
-  addon), its outline defines the piece; images that overhang it are ignored.
-  Otherwise all visible layers count.
+  addon), they define the piece; images that overhang them are ignored.
+  Otherwise all parts the job processes count.
 
 ![The job origin entries in Rayforge's Machine menu](docs/menu.png)
 
@@ -50,7 +50,7 @@ point (`G92`). At the end the head returns there and the offset is cleared
    `https://github.com/K4dol/rayforge-job-origin-addon`
 3. Restart Rayforge.
 
-Requires Rayforge with addon API 24 (tested with Rayforge 1.14.0).
+Requires Rayforge with addon API 27 (tested with Rayforge 1.15.0).
 
 ## Deutsch
 

@@ -48,7 +48,7 @@ msgid "Job origin off: use canvas position"
 msgstr ""
 
 msgid ""
-"A layer uses its own coordinate system. Switch the job origin off to send "
+"A setup uses its own coordinate system. Switch the job origin off to send "
 "this job."
 msgstr ""
 

@@ -18,10 +18,11 @@ from rayforge.core.hooks import hookimpl
 from rayforge.doceditor.transform_cmd import TransformCmd
 from rayforge.machine.cmd import MachineCmd
 from rayforge.machine.models.coordspace import MachineSpace
+from rayforge.pipeline.artifact.encoded import MachineCodeOpMap
 from rayforge.ui_gtk.action_registry import MenuPlacement
 from rayforge.ui_gtk.canvas2d.elements.dot import DotElement
 
-from .gcode import start_at_head
+from .gcode import start_at_head_mapped
 
 logger = logging.getLogger(__name__)
 
@@ -59,27 +60,25 @@ def save_mode(mode):
     SETTINGS.write_text(json.dumps({"start": mode}))
 
 
-def is_trace_only(layer) -> bool:
-    """Layers whose steps all run at 0 % power only trace an outline."""
-    workflow = getattr(layer, "workflow", None)
-    steps = [
-        s
-        for s in (workflow.steps if workflow else ())
-        if getattr(s, "visible", True)
-    ]
-    return bool(steps) and all(getattr(s, "power", 1) == 0 for s in steps)
+def job_parts(doc):
+    """All parts the job processes, and those only traced at 0 % power."""
+    parts, burned = {}, set()
+    for workflow in doc.enabled_workflows:
+        for step, workpieces in workflow.execution_plan():
+            for part in workpieces:
+                parts[part.uid] = part
+                if getattr(step, "power", 1) != 0:
+                    burned.add(part.uid)
+    traced = [part for uid, part in parts.items() if uid not in burned]
+    return list(parts.values()), traced
 
 
 def machine_point(machine, doc, anchor):
-    """The anchor of the visible design, in machine coordinates."""
-    layers = [la for la in doc.layers if la.visible]
-    items = [i for la in layers for i in la.get_content_items()]
+    """The anchor of the design, in machine coordinates."""
+    items, outline = job_parts(doc)
     if not items:
         return None
     # A trace-only outline defines the piece; images may overhang it.
-    outline = [
-        i for la in layers if is_trace_only(la) for i in la.get_content_items()
-    ]
     x0, y0, x1, y1 = TransformCmd.group_bbox_world(outline or items)
     world = (
         x0 + (x1 - x0) * anchor[0],
@@ -92,12 +91,14 @@ def machine_point(machine, doc, anchor):
 
 
 def start_point(machine, doc, anchor):
-    """The anchor of the visible design, in G-code coordinates."""
-    layers = [la for la in doc.layers if la.visible]
-    if any(la.wcs and la.wcs != machine.active_wcs for la in layers):
+    """The anchor of the design, in G-code coordinates."""
+    setups = [
+        w.setup for w in doc.enabled_workflows if w.has_runnable_steps()
+    ]
+    if any(s and s.wcs and s.wcs != machine.active_wcs for s in setups):
         raise ValueError(
             _(
-                "A layer uses its own coordinate system. Switch the job "
+                "A setup uses its own coordinate system. Switch the job "
                 "origin off to send this job."
             )
         )
@@ -159,6 +160,27 @@ def update_marker(marker, surface, doc, mode):
     surface.queue_draw()
 
 
+def shift_job(encoded, point):
+    """The encoded job, starting at the head, with its line map adjusted."""
+    text, new_lines = start_at_head_mapped(encoded.text, point)
+    old_map = encoded.op_map
+    line_to_op = [-1] * len(text.splitlines())
+    for old, new in enumerate(new_lines):
+        op = old_map.op_for_line(old)
+        if op is not None:
+            line_to_op[new] = max(op, line_to_op[new])
+    spans = []
+    for op in range(old_map.op_count):
+        start, count = old_map.span_for_op(op)
+        if count and start + count <= len(new_lines):
+            first = new_lines[start]
+            count = new_lines[start + count - 1] - first + 1
+            start = first
+        spans.append((start, count))
+    op_map = MachineCodeOpMap.from_lists(spans, line_to_op)
+    return replace(encoded, text=text, op_map=op_map)
+
+
 def _wrap(original):
     async def action(self, artifact, machine, *args, **kwargs):
         anchor = MODES[load_mode()][1]
@@ -174,9 +196,10 @@ def _wrap(original):
         run = type(driver).run
 
         async def run_at_head(encoded, *run_args, **run_kwargs):
-            shifted = replace(encoded, text=start_at_head(encoded.text, point))
+            shifted = shift_job(encoded, point)
             return await run(driver, shifted, *run_args, **run_kwargs)
 
+        # Framing goes through run() as well, see Driver.frame().
         driver.run = run_at_head
         try:
             return await original(self, artifact, machine, *args, **kwargs)
@@ -197,11 +220,15 @@ def patch_jobs():
         setattr(MachineCmd, name, _wrap(_originals[name]))
 
 
-@hookimpl
-def on_unload():
+def unpatch_jobs():
     for name, original in _originals.items():
         setattr(MachineCmd, name, original)
     _originals.clear()
+
+
+@hookimpl
+def register_unloads(unload_registry):
+    unload_registry.register(ADDON_NAME, unpatch_jobs)
 
 
 @hookimpl

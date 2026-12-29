@@ -39,8 +39,8 @@ msgstr "Laserstart: unten rechts"
 msgid "Job origin off: use canvas position"
 msgstr "Laserstart aus: Position auf der Fläche"
 
-msgid "A layer uses its own coordinate system. Switch the job origin off to send this job."
-msgstr "Eine Ebene hat ein eigenes Koordinatensystem. Schalte den Laserstart aus, um diesen Auftrag zu senden."
+msgid "A setup uses its own coordinate system. Switch the job origin off to send this job."
+msgstr "Ein Setup hat ein eigenes Koordinatensystem. Schalte den Laserstart aus, um diesen Auftrag zu senden."
 
 msgid "The job origin only works with G-code machines."
 msgstr "Der Laserstart am Kopf geht nur mit G-Code-Maschinen."

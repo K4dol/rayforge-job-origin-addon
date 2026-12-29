@@ -3,7 +3,7 @@
 import re
 import unittest
 
-from job_origin.gcode import start_at_head
+from job_origin.gcode import start_at_head, start_at_head_mapped
 
 JOB = """\
 G21 ;Set units to mm
@@ -66,6 +66,15 @@ class StartAtHeadTest(unittest.TestCase):
     def test_g90_and_g92_lines_are_no_moves(self):
         lines = start_at_head("G90\nG92.1\nG1 X5\n", (0, 0)).splitlines()
         self.assertEqual(lines[2], "G92 X0.000 Y0.000")
+
+    def test_every_old_line_keeps_its_place(self):
+        text, new_lines = start_at_head_mapped(JOB, (1, 2))
+        old, new = JOB.splitlines(), text.splitlines()
+        self.assertEqual(len(new_lines), len(old))
+        for i, line in enumerate(old[:-1]):
+            self.assertEqual(new[new_lines[i]], line)
+        # The dropped return move is done when the new one is.
+        self.assertEqual(new[new_lines[-1]], "G0 X1.000 Y2.000")
 
 
 if __name__ == "__main__":
